@@ -1,0 +1,15 @@
+{
+  "name": "operation-midnight-meridian",
+  "version": "1.0.0",
+  "description": "A tactical submarine logistics and code-breaking game for the June Solstice Game Jam, honoring Alan Turing.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

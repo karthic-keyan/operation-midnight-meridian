@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Operation Midnight Meridian — A tactical submarine logistics and code-breaking game honoring the June Solstice and Alan Turing." />
+
+  <title>Operation Midnight Meridian</title>
+
+  <!-- Google Fonts: Share Tech Mono for terminal aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  HUD HEADER BAR                        -->
+    <!-- ═══════════════════════════════════════ -->
+    <header id="hud-header">
+      <div class="hud-left">
+        <span class="game-title">OPERATION MIDNIGHT MERIDIAN</span>
+        <span class="classification">TOP SECRET // ULTRA</span>
+      </div>
+      <div class="hud-center">
+        <div class="time-display">
+          <span class="time-label">SOLAR TIME</span>
+          <span id="time-value">06:00:00</span>
+        </div>
+        <div class="solstice-indicator">
+          <span class="solstice-label">JUNE SOLSTICE</span>
+          <div class="solstice-bar">
+            <div class="solstice-sun" id="sun-indicator"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="help-btn" id="help-btn" title="Tutorial / How to Play">?</button>
+        <div class="speed-controls">
+          <button class="speed-btn" data-speed="0" id="speed-pause" title="Pause">⏸</button>
+          <button class="speed-btn active" data-speed="1" id="speed-1x" title="1x Speed">1×</button>
+          <button class="speed-btn" data-speed="2" id="speed-2x" title="2x Speed">2×</button>
+          <button class="speed-btn" data-speed="4" id="speed-4x" title="4x Speed">4×</button>
+        </div>
+        <div class="score-display">
+          <span class="score-label">INTEL SCORE</span>
+          <span id="score-value">0000</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  MAIN RADAR + SIDEBAR                  -->
+    <!-- ═══════════════════════════════════════ -->
+    <main id="radar-section">
+      <div id="radar-wrapper">
+        <div id="radar-container">
+          <canvas id="radar-canvas"></canvas>
+          <div class="crt-overlay"></div>
+          <!-- Hemisphere labels overlaid on canvas -->
+          <div class="hemisphere-label north-label">NORTHERN HEMISPHERE</div>
+          <div class="hemisphere-label south-label">SOUTHERN HEMISPHERE</div>
+        </div>
+      </div>
+
+      <aside id="intel-sidebar">
+        <div class="sidebar-section hemisphere-status">
+          <h3 class="sidebar-title">☀ LIGHT CONDITIONS</h3>
+          <div class="hemisphere-indicator" id="north-indicator">
+            <span class="hem-label">NORTH</span>
+            <div class="light-bar">
+              <div class="light-fill" id="north-light-fill"></div>
+            </div>
+            <span class="hem-status" id="north-status">DAYLIGHT</span>
+          </div>
+          <div class="hemisphere-indicator" id="south-indicator">
+            <span class="hem-label">SOUTH</span>
+            <div class="light-bar">
+              <div class="light-fill south-fill" id="south-light-fill"></div>
+            </div>
+            <span class="hem-status" id="south-status">NIGHT</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section" id="contacts-section">
+          <h3 class="sidebar-title">⚓ CONTACTS</h3>
+          <div id="sub-list" class="sub-tracker-list">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <div class="sidebar-section legend-section">
+          <h3 class="sidebar-title">◈ LEGEND</h3>
+          <div class="legend-items">
+            <div class="legend-item"><span class="legend-dot friendly"></span>FRIENDLY</div>
+            <div class="legend-item"><span class="legend-dot enemy"></span>HOSTILE</div>
+            <div class="legend-item"><span class="legend-dot unknown"></span>UNKNOWN</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section turing-tribute">
+          <div class="tribute-text">
+            "Sometimes it is the people no one imagines anything of who do the things that no one can imagine."
+          </div>
+          <div class="tribute-attribution">— Alan Turing (1912–1954)</div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  TURING CODE-BREAKER PANEL             -->
+    <!-- ═══════════════════════════════════════ -->
+    <section id="cipher-panel">
+      <div class="cipher-header">
+        <h2 class="cipher-title">
+          <span class="cipher-icon">⚡</span>
+          TURING CODE-BREAKER
+          <span class="cipher-icon">⚡</span>
+        </h2>
+        <div class="cipher-meta">
+          <div class="key-status">
+            <span>KEY ROTATION:</span>
+            <span id="rotation-count" class="status-value">0</span>
+          </div>
+          <div class="key-status">
+            <span>STATUS:</span>
+            <span id="cipher-status" class="status-active">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cipher-content">
+        <!-- Intercepted Message -->
+        <div class="cipher-column intercepted-col">
+          <div class="message-block">
+            <div class="message-label">▸ INTERCEPTED TRANSMISSION</div>
+            <div id="encrypted-text" class="message-text encrypted">
+              AWAITING INTERCEPT...
+            </div>
+          </div>
+          <div class="message-block">
+            <div class="message-label">▸ DECODED PREVIEW</div>
+            <div id="decoded-text" class="message-text decoded">
+              ADJUST OFFSET TO DECODE...
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="cipher-column controls-col">
+          <div class="offset-control">
+            <label for="offset-input" class="offset-label">CIPHER OFFSET</label>
+            <div class="offset-input-group">
+              <button id="offset-dec" class="offset-btn" title="Decrease offset">◂</button>
+              <input type="number" id="offset-input" min="0" max="25" value="0" />
+              <button id="offset-inc" class="offset-btn" title="Increase offset">▸</button>
+            </div>
+            <input type="range" id="offset-slider" min="0" max="25" value="0" />
+            <div class="offset-alphabet">
+              <div class="alphabet-row">
+                <span class="alpha-label">IN:</span>
+                <span id="alpha-input" class="alpha-chars">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</span>
+              </div>
+              <div class="alphabet-row">
+                <span class="alpha-label">OUT:</span>
+                <span id="alpha-output" class="alpha-chars">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="decode-btn" class="action-btn">
+            ⟐ SUBMIT DECODE ⟐
+          </button>
+          <button id="hint-btn" class="hint-btn">
+            ? REQUEST HINT
+          </button>
+
+          <div id="decode-feedback" class="feedback"></div>
+        </div>
+
+        <!-- Message Log -->
+        <div class="cipher-column log-col">
+          <div class="message-label">▸ INTEL LOG</div>
+          <div id="message-log" class="log-content">
+            <div class="log-entry system">&gt; SYSTEM ONLINE — Turing Code-Breaker initialized.</div>
+            <div class="log-entry system">&gt; Awaiting intercepted transmissions...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  FOOTER                                -->
+    <!-- ═══════════════════════════════════════ -->
+    <footer id="game-footer">
+      <span>OPERATION MIDNIGHT MERIDIAN v1.0</span>
+      <span class="footer-separator">│</span>
+      <span>JUNE SOLSTICE GAME JAM 2026</span>
+      <span class="footer-separator">│</span>
+      <span>IN HONOR OF ALAN TURING (1912–1954)</span>
+    </footer>
+  </div>
+
+  <!-- Game entry point (ES Module) -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
